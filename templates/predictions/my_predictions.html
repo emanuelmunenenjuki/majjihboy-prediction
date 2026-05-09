@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Predictions - Football Predictions Pro{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mt-4 mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-bookmark"></i> My Predictions</h2>
+            <p class="text-muted">Manage and track all your predictions</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'predictions:free' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Browse Predictions
+            </a>
+        </div>
+    </div>
+
+    {% if predictions %}
+        <div class="row">
+            {% for prediction in predictions %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="prediction-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-2">
+                            {{ prediction.match.home_team.name }}<br>
+                            <small class="text-muted">vs</small><br>
+                            {{ prediction.match.away_team.name }}
+                        </h5>
+
+                        <div class="d-flex gap-1 mb-2 flex-wrap">
+                            <span class="badge" style="background-color: var(--primary-color);">{{ prediction.get_prediction_type_display }}</span>
+                            <span class="badge bg-info">{{ prediction.get_confidence_display }}</span>
+                        </div>
+
+                        <p class="card-text small">{{ prediction.analysis|truncatewords:15 }}</p>
+
+                        <div class="mt-3 d-flex justify-content-between">
+                            <small>
+                                <i class="fas fa-eye"></i> {{ prediction.views_count }} views
+                            </small>
+                            <a href="{% url 'predictions:detail' prediction.id %}" class="btn btn-sm btn-primary">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle"></i> You haven't liked any predictions yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

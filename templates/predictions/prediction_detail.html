@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ prediction.match }} Prediction Details - Football Predictions Pro{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Main Prediction -->
+        <div class="col-lg-8 mb-4">
+            <div class="prediction-card">
+                <!-- Header -->
+                <div class="card-header-gradient p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="text-white mb-2">
+                                <i class="fas fa-football"></i> {{ prediction.match.home_team.name }} vs {{ prediction.match.away_team.name }}
+                            </h2>
+                            <small class="text-white-50">
+                                <i class="fas fa-calendar"></i> {{ prediction.match.scheduled_at|date:"l, F d, Y \a\t H:i" }}
+                            </small>
+                        </div>
+                        <div class="text-white text-end">
+                            <h4 class="mb-2">
+                                {% if prediction.match.status == 'finished' %}
+                                    {{ prediction.match.home_score }} - {{ prediction.match.away_score }}
+                                {% else %}
+                                    {{ prediction.match.get_status_display }}
+                                {% endif %}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction Details -->
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-3 text-center border-end">
+                            <small class="text-muted d-block">Prediction Type</small>
+                            <h5>{{ prediction.get_prediction_type_display }}</h5>
+                        </div>
+                        <div class="col-md-3 text-center border-end">
+                            <small class="text-muted d-block">Confidence Level</small>
+                            <h5>{{ prediction.get_confidence_display }}</h5>
+                        </div>
+                        <div class="col-md-3 text-center border-end">
+                            <small class="text-muted d-block">Odds</small>
+                            <h5>{{ prediction.odds }}</h5>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <small class="text-muted d-block">Status</small>
+                            <h5>
+                                {% if prediction.status == 'won' %}
+                                    <span class="badge bg-success">✓ Won</span>
+                                {% elif prediction.status == 'lost' %}
+                                    <span class="badge bg-danger">✗ Lost</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ prediction.get_status_display }}</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Analysis -->
+                    <h5 class="mb-3"><i class="fas fa-lightbulb"></i> Analysis</h5>
+                    <p class="lead">{{ prediction.analysis }}</p>
+
+                    <hr>
+
+                    <!-- Meta Info -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">Created by</small>
+                            <p class="mb-0"><strong>{{ prediction.created_by.username }}</strong></p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <small class="text-muted">Posted</small>
+                            <p class="mb-0"><strong>{{ prediction.created_at|date:"M d, Y" }}</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-footer bg-light p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="me-3">
+                                <i class="fas fa-eye"></i> {{ prediction.views_count }} views
+                            </span>
+                            <span>
+                                <i class="fas fa-heart"></i> {{ prediction.likes_count }} likes
+                            </span>
+                        </div>
+                        {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'predictions:like' prediction.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                                <i class="fas fa-heart"></i> {% if liked %}Liked{% else %}Like{% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Match Info Card -->
+            <div class="prediction-card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-info-circle"></i> Match Information</h5>
+
+                    <div class="mb-3">
+                        <small class="text-muted">League</small>
+                        <p class="mb-0"><strong>{{ prediction.match.league.name }}</strong></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Round</small>
+                        <p class="mb-0"><strong>{{ prediction.match.round|default:"N/A" }}</strong></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Status</small>
+                        <p class="mb-0">
+                            {% if prediction.match.status == 'finished' %}
+                                <span class="badge bg-success">Finished</span>
+                            {% elif prediction.match.status == 'live' %}
+                                <span class="badge bg-danger">Live</span>
+                            {% elif prediction.match.status == 'scheduled' %}
+                                <span class="badge bg-info">Scheduled</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ prediction.match.get_status_display }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Premium Badge (if applicable) -->
+            {% if prediction.is_premium %}
+            <div class="prediction-card mb-4 card-header-gradient p-3 text-white text-center">
+                <i class="fas fa-crown fa-2x mb-2"></i>
+                <p class="mb-0"><strong>Premium Prediction</strong></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="row mt-4">
+        <div class="col-lg-8">
+            <div class="prediction-card">
+                <div class="card-body p-4">
+                    <h5 class="mb-4"><i class="fas fa-comments"></i> Comments ({{ comments.count }})</h5>
+
+                    {% if user.is_authenticated %}
+                    <!-- Comment Form -->
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <textarea class="form-control" placeholder="Share your thoughts..." rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-comment"></i> Post Comment
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Comments List -->
+                    {% if comments %}
+                        {% for comment in comments %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="mb-0">
+                                            {{ comment.user.username }}
+                                            {% if comment.is_admin_response %}
+                                            <span class="badge bg-success">Admin Response</span>
+                                            {% endif %}
+                                        </h6>
+                                        <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                                <p class="mb-0">{{ comment.text }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <p class="text-muted text-center">No comments yet. Be the first to comment!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ accumulator.name }} Details - Football Predictions Pro{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8 mb-4">
+            <div class="prediction-card">
+                <!-- Header -->
+                <div class="card-header-gradient p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="text-white mb-2">{{ accumulator.name|default:"Accumulator" }}</h2>
+                            {% if accumulator.description %}
+                            <p class="text-white-50">{{ accumulator.description }}</p>
+                            {% endif %}
+                        </div>
+                        <span class="badge bg-light text-dark">
+                            {{ accumulator.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Accumulator Stats -->
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-3 text-center border-end">
+                            <small class="text-muted d-block">Total Odds</small>
+                            <h4 class="text-success">{{ accumulator.total_odds }}</h4>
+                        </div>
+                        <div class="col-md-3 text-center border-end">
+                            <small class="text-muted d-block">Predictions</small>
+                            <h4>{{ accumulator.prediction_count }}</h4>
+                        </div>
+                        <div class="col-md-3 text-center border-end">
+                            <small class="text-muted d-block">Status</small>
+                            <h5>
+                                {% if accumulator.status == 'won' %}
+                                    <span class="badge bg-success">✓ Won</span>
+                                {% elif accumulator.status == 'lost' %}
+                                    <span class="badge bg-danger">✗ Lost</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ accumulator.get_status_display }}</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <small class="text-muted d-block">Created by</small>
+                            <p class="mb-0"><strong>{{ accumulator.created_by.username }}</strong></p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Predictions in Accumulator -->
+                    <h5 class="mb-3"><i class="fas fa-list"></i> Predictions Included</h5>
+
+                    <div class="accordion" id="predictionsAccordion">
+                        {% for pred in accumulator.predictions.all %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.counter }}">
+                                    <span class="me-2">
+                                        {{ forloop.counter }}.
+                                        {{ pred.match.home_team.name }} vs {{ pred.match.away_team.name }}
+                                    </span>
+                                    <span class="badge bg-info ms-auto">{{ pred.get_prediction_type_display }}</span>
+                                </button>
+                            </h2>
+                            <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#predictionsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p class="mb-2">
+                                                <strong>Confidence:</strong> {{ pred.get_confidence_display }}
+                                            </p>
+                                            <p class="mb-2">
+                                                <strong>Odds:</strong> {{ pred.odds }}
+                                            </p>
+                                            <p class="mb-0">
+                                                <strong>Status:</strong>
+                                                {% if pred.status == 'won' %}
+                                                    <span class="badge bg-success">Won</span>
+                                                {% elif pred.status == 'lost' %}
+                                                    <span class="badge bg-danger">Lost</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">{{ pred.get_status_display }}</span>
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="small text-muted">
+                                                <strong>Analysis:</strong><br>
+                                                {{ pred.analysis|truncatewords:30 }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'predictions:detail' pred.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                                        View Full Prediction
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-footer bg-light p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="me-3">
+                                <i class="fas fa-eye"></i> {{ accumulator.views_count }} views
+                            </span>
+                            <span>
+                                <i class="fas fa-heart"></i> {{ accumulator.likes_count }} likes
+                            </span>
+                        </div>
+                        {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'accumulators:like' accumulator.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                                <i class="fas fa-heart"></i> {% if liked %}Liked{% else %}Like{% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Info Card -->
+            <div class="prediction-card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-chart-bar"></i> Statistics</h5>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Total Odds</small>
+                        <p class="mb-0"><h4 class="text-success">{{ accumulator.total_odds }}</h4></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Predictions Count</small>
+                        <p class="mb-0"><strong>{{ accumulator.prediction_count }}</strong></p>
+                    </div>
+
+                    <div class="mb-0">
+                        <small class="text-muted">Created</small>
+                        <p class="mb-0"><strong>{{ accumulator.created_at|date:"M d, Y" }}</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Premium Badge -->
+            {% if accumulator.is_premium %}
+            <div class="prediction-card mb-4 card-header-gradient p-3 text-white text-center">
+                <i class="fas fa-crown fa-2x mb-2"></i>
+                <p class="mb-0"><strong>Premium Accumulator</strong></p>
+            </div>
+            {% endif %}
+
+            <!-- Share Section -->
+            <div class="prediction-card">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-share-alt"></i> Share</h5>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-sm btn-primary" onclick="copyLink()">
+                            <i class="fas fa-link"></i> Copy Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyLink() {
+    const link = window.location.href;
+    navigator.clipboard.writeText(link).then(() => {
+        alert('Link copied to clipboard!');
+    });
+}
+</script>
+{% endblock %}
+

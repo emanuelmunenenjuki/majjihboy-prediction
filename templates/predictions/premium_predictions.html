@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Premium Predictions - Football Predictions Pro{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="row mb-4 mt-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-crown"></i> Premium Predictions</h2>
+            <p class="text-muted">Exclusive predictions for premium members only</p>
+        </div>
+    </div>
+
+    <!-- Premium Check -->
+    {% if user.is_authenticated and user.account_type == 'premium' %}
+        <!-- Predictions Grid -->
+        {% if predictions %}
+            <div class="row">
+                {% for prediction in predictions %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="prediction-card h-100">
+                        <div class="card-header-gradient p-3">
+                            <h5 class="mb-0 text-white">
+                                {{ prediction.match.home_team.name }} vs {{ prediction.match.away_team.name }}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex gap-1 mb-2 flex-wrap">
+                                <span class="badge bg-info">{{ prediction.get_prediction_type_display }}</span>
+                                <span class="badge" style="background-color: var(--primary-color);">{{ prediction.get_confidence_display }}</span>
+                                <span class="badge bg-success">Odds: {{ prediction.odds }}</span>
+                            </div>
+
+                            <small class="text-muted d-block mb-2">
+                                <i class="fas fa-calendar"></i> {{ prediction.match.scheduled_at|date:"M d, Y H:i" }}
+                            </small>
+
+                            <p class="card-text small">{{ prediction.analysis|truncatewords:20 }}</p>
+
+                            <small class="text-muted d-block">
+                                By <strong>{{ prediction.created_by.username }}</strong>
+                            </small>
+
+                            <div class="mt-3 d-flex justify-content-between align-items-center">
+                                <small>
+                                    <i class="fas fa-eye"></i> {{ prediction.views_count }}
+                                    <i class="fas fa-heart ms-2"></i> {{ prediction.likes_count }}
+                                </small>
+                                <a href="{% url 'predictions:detail' prediction.id %}" class="btn btn-sm btn-primary">
+                                    View <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                <i class="fas fa-info-circle"></i> No premium predictions available yet.
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Not Premium Member -->
+        <div class="prediction-card p-5 text-center card-header-gradient" style="color: white;">
+            <h3 class="mb-3"><i class="fas fa-lock fa-3x mb-3"></i></h3>
+            <h4>Premium Content Locked</h4>
+            <p class="lead mb-4">You need a premium membership to access these exclusive predictions.</p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-crown"></i> Upgrade to Premium
+                </a>
+            {% else %}
+                <div class="mb-3">
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg me-2">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                </div>
+                <p class="text-white-50">Already have a premium code? Login to activate it!</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

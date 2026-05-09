@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - Football Predictions Pro{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mt-4">
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3 mb-4">
+            <div class="prediction-card sticky-top">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        {% if user.profile_image %}
+                            <img src="{{ user.profile_image.url }}" alt="{{ user.username }}" class="rounded-circle mb-3" style="width: 100px; height: 100px; object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle mb-3 d-inline-flex align-items-center justify-content-center" style="width: 100px; height: 100px; background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%); color: white; font-size: 40px; font-weight: bold;">
+                                {{ user.first_name|first|default:user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                        <h4>{{ user.username }}</h4>
+                        {% if user.account_type == 'premium' %}
+                            <span class="premium-badge"><i class="fas fa-crown"></i> PREMIUM</span>
+                        {% else %}
+                            <span class="badge bg-secondary">FREE</span>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <!-- Profile Stats -->
+                    <div class="text-center mb-4">
+                        <p class="mb-2">
+                            <strong>{{ user_stats.predictions_count }}</strong>
+                            <br>
+                            <small class="text-muted">Predictions</small>
+                        </p>
+                        <p class="mb-2">
+                            <strong>{{ user_stats.accumulators_count }}</strong>
+                            <br>
+                            <small class="text-muted">Accumulators</small>
+                        </p>
+                        <p class="mb-0">
+                            <small class="text-muted">Member since {{ user_stats.member_since }}</small>
+                        </p>
+                    </div>
+
+                    <hr>
+
+                    <!-- Quick Links -->
+                    <a href="{% url 'predictions:my_predictions' %}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                        <i class="fas fa-bookmark"></i> My Predictions
+                    </a>
+                    <a href="{% url 'accumulators:my_accumulators' %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-list"></i> My Accumulators
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#profile" role="tab">
+                        <i class="fas fa-user"></i> Profile Settings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#premium" role="tab">
+                        <i class="fas fa-crown"></i> Premium Access
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Profile Settings Tab -->
+                <div class="tab-pane fade show active" id="profile" role="tabpanel">
+                    <div class="prediction-card p-4">
+                        <h5 class="mb-4"><i class="fas fa-user-edit"></i> Edit Profile</h5>
+
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <input type="hidden" name="profile_update" value="1">
+
+                            <!-- First Name -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">First Name</label>
+                                    {{ form.first_name }}
+                                </div>
+
+                                <!-- Last Name -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    {{ form.last_name }}
+                                </div>
+                            </div>
+
+                            <!-- Email (Read-only) -->
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                {{ form.email }}
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="mb-3">
+                                <label class="form-label">Phone Number</label>
+                                {{ form.phone_number }}
+                            </div>
+
+                            <!-- Bio -->
+                            <div class="mb-3">
+                                <label class="form-label">Bio</label>
+                                {{ form.bio }}
+                                <small class="text-muted d-block mt-1">Tell users about yourself</small>
+                            </div>
+
+                            <!-- Profile Image -->
+                            <div class="mb-4">
+                                <label class="form-label">Profile Picture</label>
+                                {{ form.profile_image }}
+                                <small class="text-muted d-block mt-1">Max 5MB. JPG, PNG, or GIF</small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Premium Tab -->
+                <div class="tab-pane fade" id="premium" role="tabpanel">
+                    <div class="prediction-card p-4">
+                        <h5 class="mb-4"><i class="fas fa-crown"></i> Premium Membership</h5>
+
+                        {% if user.account_type == 'premium' %}
+                            <!-- Premium Active -->
+                            <div class="alert alert-success" role="alert">
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Premium Active!</strong>
+                                <br>
+                                Your premium membership is active until <strong>{{ user.premium_expires_at|date:"F d, Y" }}</strong>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="prediction-card p-3 text-center">
+                                        <h4><i class="fas fa-star text-warning"></i></h4>
+                                        <p>Premium Predictions</p>
+                                        <a href="{% url 'predictions:premium' %}" class="btn btn-sm btn-primary">Browse</a>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="prediction-card p-3 text-center">
+                                        <h4><i class="fab fa-whatsapp text-success"></i></h4>
+                                        <p>WhatsApp Support</p>
+                                        <a href="https://wa.me/{{ whatsapp_number }}?text=Hello%20I%20need%20premium%20support" target="_blank" class="btn btn-sm btn-success">Message</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- Premium Inactive -->
+                            <div class="alert alert-info mb-4">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Unlock Premium Features!</strong>
+                                <br>
+                                Get access to exclusive premium predictions, private accumulators, and direct WhatsApp support.
+                            </div>
+
+                            <!-- Activate Premium Code -->
+                            <div class="prediction-card p-3 mb-4" style="border-left: 4px solid var(--primary-color);">
+                                <h6><i class="fas fa-gift"></i> Have a Premium Code?</h6>
+                                <p class="small text-muted mb-3">Enter your premium code to activate unlimited access</p>
+
+                                <form method="post" class="d-flex gap-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="premium_code" value="1">
+                                    <input type="text" name="code" placeholder="Enter your premium code" class="form-control form-control-sm" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-check"></i> Activate
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Premium Features -->
+                            <h6><i class="fas fa-gift"></i> Premium Features Include:</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    <strong>Exclusive Predictions</strong> - Access to premium picks from top analysts
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    <strong>Private Accumulators</strong> - High-odds accumulator bets for premium members only
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    <strong>Direct WhatsApp Support</strong> - Get instant help and code generation
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    <strong>Advanced Analytics</strong> - Detailed prediction statistics and win rates
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    <strong>Early Access</strong> - Get predictions before they're released publicly
+                                </li>
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

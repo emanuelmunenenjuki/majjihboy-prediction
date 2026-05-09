@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Football Predictions Pro{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <h1>Welcome to Football Predictions Pro</h1>
+        <p>Your Trusted Source for Accurate Football Analysis & Predictions</p>
+        {% if not user.is_authenticated %}
+        <div class="mt-4">
+            <a href="{% url 'register' %}" class="btn btn-light btn-lg me-2">Get Started</a>
+            <a href="{% url 'predictions:free' %}" class="btn btn-outline-light btn-lg">Browse Predictions</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="container mb-5">
+    <div class="row text-center">
+        <div class="col-md-4 mb-4">
+            <div class="prediction-card p-4">
+                <h3 class="text-primary mb-2">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </h3>
+                <h4>{{ total_predictions }}</h4>
+                <p class="mb-0">Free Predictions</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="prediction-card p-4">
+                <h3 class="text-success mb-2">
+                    <i class="fas fa-boxes fa-2x"></i>
+                </h3>
+                <h4>{{ total_accumulators }}</h4>
+                <p class="mb-0">Free Accumulators</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="prediction-card p-4">
+                <h3 class="text-warning mb-2">
+                    <i class="fas fa-trophy fa-2x"></i>
+                </h3>
+                <h4>98%+</h4>
+                <p class="mb-0">Win Rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Predictions -->
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-chart-line"></i> Latest Free Predictions</h2>
+        <a href="{% url 'predictions:free' %}" class="btn btn-primary">View All</a>
+    </div>
+
+    {% if recent_predictions %}
+    <div class="row">
+        {% for prediction in recent_predictions %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="prediction-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">
+                            {{ prediction.match.home_team.name }} vs {{ prediction.match.away_team.name }}
+                        </h5>
+                        <span class="badge bg-info">{{ prediction.get_prediction_type_display }}</span>
+                    </div>
+
+                    <small class="text-muted d-block mb-2">
+                        <i class="fas fa-calendar"></i> {{ prediction.match.scheduled_at|date:"M d, Y H:i" }}
+                    </small>
+
+                    <div class="d-flex gap-2 mb-3">
+                        <span class="badge bg-primary">Confidence: {{ prediction.get_confidence_display }}</span>
+                        <span class="badge bg-success">Odds: {{ prediction.odds }}</span>
+                    </div>
+
+                    <p class="card-text small">{{ prediction.analysis|truncatewords:15 }}</p>
+
+                    <small class="text-muted">
+                        By <strong>{{ prediction.created_by.username }}</strong>
+                    </small>
+
+                    <div class="mt-3 d-flex justify-content-between">
+                        <small>
+                            <i class="fas fa-eye"></i> {{ prediction.views_count }} views
+                            <i class="fas fa-heart ms-2"></i> {{ prediction.likes_count }} likes
+                        </small>
+                        <a href="{% url 'predictions:detail' prediction.id %}" class="btn btn-sm btn-primary">
+                            View <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        <i class="fas fa-info-circle"></i> No predictions available yet.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Accumulators -->
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-boxes"></i> Latest Free Accumulators</h2>
+        <a href="{% url 'accumulators:free' %}" class="btn btn-success">View All</a>
+    </div>
+
+    {% if recent_accumulators %}
+    <div class="row">
+        {% for accumulator in recent_accumulators %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="prediction-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">
+                            {{ accumulator.name|default:"Accumulator" }}
+                        </h5>
+                        <span class="badge bg-{{ accumulator.status|lower }}">
+                            {{ accumulator.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex gap-2 mb-3">
+                        <span class="badge bg-secondary">Predictions: {{ accumulator.prediction_count }}</span>
+                        <span class="badge bg-success">Odds: {{ accumulator.total_odds }}</span>
+                    </div>
+
+                    {% if accumulator.description %}
+                    <p class="card-text small">{{ accumulator.description|truncatewords:15 }}</p>
+                    {% endif %}
+
+                    <small class="text-muted">
+                        By <strong>{{ accumulator.created_by.username }}</strong>
+                    </small>
+
+                    <div class="mt-3 d-flex justify-content-between">
+                        <small>
+                            <i class="fas fa-eye"></i> {{ accumulator.views_count }} views
+                            <i class="fas fa-heart ms-2"></i> {{ accumulator.likes_count }} likes
+                        </small>
+                        <a href="{% url 'accumulators:detail' accumulator.id %}" class="btn btn-sm btn-success">
+                            View <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        <i class="fas fa-info-circle"></i> No accumulators available yet.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Premium Section CTA -->
+<div class="container mb-5">
+    <div class="prediction-card card-header-gradient p-5 text-white text-center">
+        <h2 class="mb-3"><i class="fas fa-crown"></i> Unlock Premium Access</h2>
+        <p class="lead mb-4">Get access to exclusive premium predictions, private accumulators, and direct WhatsApp support</p>
+        <a href="{% url 'profile' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-star"></i> Get Premium
+        </a>
+    </div>
+</div>
+{% endblock %}
+

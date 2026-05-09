@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Free Predictions - Football Predictions Pro{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="row mb-4 mt-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-chart-line"></i> Free Predictions</h2>
+            <p class="text-muted">Explore our latest free football predictions from expert analysts</p>
+        </div>
+        <div class="col-md-4">
+            {% if user.is_authenticated %}
+                <a href="{% url 'predictions:my_predictions' %}" class="btn btn-primary float-end">
+                    <i class="fas fa-bookmark"></i> My Predictions
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="prediction-card p-3 mb-4">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search match..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-4">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for value, label in prediction_types %}
+                        <option value="{{ value }}" {% if request.GET.type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="confidence" class="form-select">
+                    <option value="">All Confidence Levels</option>
+                    {% for value, label in confidence_levels %}
+                        <option value="{{ value }}" {% if request.GET.confidence == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Filter
+                </button>
+                <a href="{% url 'predictions:free' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Predictions List -->
+    {% if predictions %}
+        <div class="row">
+            {% for prediction in predictions %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="prediction-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">
+                                {{ prediction.match.home_team.name }}<br>
+                                <small class="text-muted">vs</small><br>
+                                {{ prediction.match.away_team.name }}
+                            </h5>
+                            <span class="badge bg-info">{{ prediction.get_prediction_type_display }}</span>
+                        </div>
+
+                        <div class="d-flex gap-1 mb-2 flex-wrap">
+                            <span class="badge" style="background-color: var(--primary-color);">Confidence: {{ prediction.get_confidence_display }}</span>
+                            <span class="badge bg-success">Odds: {{ prediction.odds }}</span>
+                        </div>
+
+                        <small class="text-muted d-block mb-2">
+                            <i class="fas fa-calendar"></i> {{ prediction.match.scheduled_at|date:"M d, Y H:i" }}
+                        </small>
+
+                        <p class="card-text small">{{ prediction.analysis|truncatewords:20 }}</p>
+
+                        <small class="text-muted d-block">
+                            By <strong>{{ prediction.created_by.username }}</strong>
+                        </small>
+
+                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                            <small>
+                                <i class="fas fa-eye"></i> {{ prediction.views_count }}
+                                <i class="fas fa-heart ms-2"></i> {{ prediction.likes_count }}
+                            </small>
+                            <a href="{% url 'predictions:detail' prediction.id %}" class="btn btn-sm btn-primary">
+                                View <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle"></i> No predictions found matching your criteria.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
